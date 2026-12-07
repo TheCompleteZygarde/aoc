@@ -99,6 +99,16 @@ while bet and fro:
         pass
         # print("fro done, ", len(at), l)
     for k, v in bet.items():
+        if k in bet2 and any(any(v2 in v for v2 in v1) for v1 in bet2[k]):
+            for v1 in bet2[k]:
+                for v2 in v1:
+                    if v2 in v:
+                        if v2 not in fro:
+                            fro[v2] = (v[0] if v[0] != v2 else v[1], (0, 0))
+                        elif v2 not in fro2:
+                            fro2[v2] = [(v[0] if v[0] != v2 else v[1], (0, 0))]
+                        else:
+                            fro2[v2] += [(v[0] if v[0] != v2 else v[1], (0, 0))]
         if "X" in k or "X" in v:
             print(k, v)
         if v[0] in at and v[1] in at:
@@ -130,6 +140,28 @@ while bet and fro:
                 if not len(bet2[k]):
                     bet2.pop(k)
             continue
+        if v[0] in fro and any(
+            k == v2[0] or v[1] == v2[0] for v2 in [fro[v[0]]] + fro2.get(v[0], [])
+        ):
+            for v2 in [fro[v[0]]] + fro2.get(v[0], []):
+                if k == v2[0]:
+                    print("test1")
+                if v[1] == v2[0]:
+                    if k not in fro:
+                        fro[k] = (v[1], (v2[1][0] // 2, v2[1][0] // 2))
+                        print("test1")
+                    elif k not in fro2:
+                        fro2[k] = [(v[1], (v2[1][0] // 2, v2[1][0] // 2))]
+                        print("test2")
+                    else:
+                        fro2[k] += [(v[1], (v2[1][0] // 2, v2[1][0] // 2))]
+                        print("test3")
+        if v[1] in fro and any(
+            k == v2[0] or v[0] == v2[0] for v2 in [fro[v[1]]] + fro2.get(v[1], [])
+        ):
+            # for v2 in [v]+fro.get(k,[]):
+            # print("test2")
+            pass
         if k in bet2 and any(
             len([0 for k2 in [k, v2[0], v2[1]] if k2 in at]) > 1 for v2 in bet2[k]
         ):
@@ -148,9 +180,27 @@ while bet and fro:
     if l == len(at):
         print(len(bet2), len(fro2))
         break
-if any(k in at or v[0] in at for k, v in fro.items()) or any(
-    len([0 for k2 in [k, v[0], v[1]] if k2 in at]) > 1 for k, v in bet.items()
-):
-    print("FAIL")
 print(at["SHOVEL"])
 print(at["X"])
+1 / 0
+orders = []
+for k1 in bet:
+    if k1 in bet2 and any(any(v2 in bet[k1] for v2 in v1) for v1 in bet2[k1]):
+        print("yes2")
+    for k2 in bet:
+        if (
+            len(
+                [
+                    0
+                    for k in [k1, bet[k1][0], bet[k1][1]]
+                    if k in [k2, bet[k2][0], bet[k2][1]]
+                ]
+            )
+            > 1
+        ):
+            nl = []
+            if bet[k1][0] != k2:
+                nl.append(bet[k1][0])
+
+            print("yes")
+            orders.append(nl)
