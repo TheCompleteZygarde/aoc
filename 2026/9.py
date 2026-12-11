@@ -1,9 +1,10 @@
 from collections import Counter
 
 
-with open("input_day9.txt", "r") as file:
+with open("input2_day9.txt", "r") as file:
     data = [l.strip() for l in file]
 
+sym = "|-F7 LJ"
 
 def get_sym(data, i, groups=None):
     if data[i[0]][i[1]] == "#":
@@ -210,13 +211,51 @@ while change:
         # print(groups, len(groups), y)
         tmp.append(nl)
     # print()
-    data = tmp
     first = False
     groups = cleanup(data, groups)
     print()
+    if not change:
+        # Solve manually, there is some bug I cannot find
+        dots = []
+        for l in data:
+            if "." in l:
+                for i,c in enumerate(l):
+                    if c=='.':
+                        dots.append((data.index(l), i))
+        for dot in dots:
+            print()
+            print(dot)
+            for l in data[dot[0] - 5 : dot[0] + 6]:
+                print(l[dot[1] - 5 : dot[1] + 6])
+            i2 = (dot[0],dot[1])
+            for g in groups:
+                if dot in g:
+                    if i2 in g:
+                        print('Same!')
+                    if len(g) < 10:
+                        print(g)
+                    else:
+                        print(len(g))
+                if i2 in g:
+                    if len(g) < 10:
+                        print(g)
+                    else:
+                        print(len(g))
+            inp = input()
+            if inp[0] in sym:
+                tmp[dot[0]] = tmp[dot[0]][:dot[1]] + inp[0] + tmp[dot[0]][dot[1]+1:]
+                change = True
+                g = group_pos(data, (dot[0], dot[1]))
+                groups = merge_groups(groups, g, (dot[0], dot[1]))
+            elif inp[0] == 'c':
+                break
+    data = tmp
+
+
+
+
 
 t = 0
-sym = "|-F7 LJ"
 for y, l in enumerate(data):
     for x, c in enumerate(l):
         if c not in sym:
