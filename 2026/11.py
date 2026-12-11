@@ -20,29 +20,28 @@ print(acc)
 def fix_instr(data):
     delims = []
     diffs = [0]
-    neg=False
+    neg = False
     for s in data:
         l = s.split()
         if len(l > 5):
             n = int(l[-1])
             i = 0
-            if l[-2] =='<':
+            if l[-2] == "<":
                 for delim in delims:
                     if n <= delim:
-                        i = delims.index(delim)-1
+                        i = delims.index(delim) - 1
             else:
                 for delim in delims[::-1]:
                     if n >= delim:
-                        i = delims.index(delim)+1
+                        i = delims.index(delim) + 1
             delims.insert(i, n)
-            #TODO: 
+            # TODO:
             continue
         if l[3] == "+":
             diffs = [d + int(l[4]) for d in diffs]
         else:
             neg = not neg
             diffs = [int(l[2]) - d for d in diffs]
-
 
 
 def compare(l, num):

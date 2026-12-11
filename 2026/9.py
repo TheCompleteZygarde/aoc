@@ -1,10 +1,10 @@
 from collections import Counter
 
-
 with open("input2_day9.txt", "r") as file:
     data = [l.strip() for l in file]
 
 sym = "|-F7 LJ"
+
 
 def get_sym(data, i, groups=None):
     if data[i[0]][i[1]] == "#":
@@ -124,9 +124,9 @@ def group_pos(data, pos):
 
 
 def merge_groups(groups, conns, pos):
-    if not any(c in g for c in conns | set([pos]) for g in groups):
-        return groups + [set(conns | set([pos]))]
-    conn_group = set(conns | set([pos]))
+    if not any(c in g for c in conns | {pos} for g in groups):
+        return groups + [set(conns | {pos})]
+    conn_group = set(conns | {pos})
     other_groups = []
     for g in groups:
         if g & conn_group:
@@ -219,19 +219,19 @@ while change:
         dots = []
         for l in data:
             if "." in l:
-                for i,c in enumerate(l):
-                    if c=='.':
+                for i, c in enumerate(l):
+                    if c == ".":
                         dots.append((data.index(l), i))
         for dot in dots:
             print()
             print(dot)
             for l in data[dot[0] - 5 : dot[0] + 6]:
                 print(l[dot[1] - 5 : dot[1] + 6])
-            i2 = (dot[0],dot[1])
+            i2 = (dot[0], dot[1])
             for g in groups:
                 if dot in g:
                     if i2 in g:
-                        print('Same!')
+                        print("Same!")
                     if len(g) < 10:
                         print(g)
                     else:
@@ -243,16 +243,13 @@ while change:
                         print(len(g))
             inp = input()
             if inp[0] in sym:
-                tmp[dot[0]] = tmp[dot[0]][:dot[1]] + inp[0] + tmp[dot[0]][dot[1]+1:]
+                tmp[dot[0]] = tmp[dot[0]][: dot[1]] + inp[0] + tmp[dot[0]][dot[1] + 1 :]
                 change = True
                 g = group_pos(data, (dot[0], dot[1]))
                 groups = merge_groups(groups, g, (dot[0], dot[1]))
-            elif inp[0] == 'c':
+            elif inp[0] == "c":
                 break
     data = tmp
-
-
-
 
 
 t = 0
