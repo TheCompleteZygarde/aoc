@@ -1,4 +1,5 @@
 import math
+import os
 
 with open("input_day6.txt", "r") as file:
     data = file.readlines()
@@ -14,7 +15,6 @@ for l in data:
     for id in ids:
         connections[id] = connections[id] | {ind} if id in connections else {ind}
 
-# print(connections)
 
 length = int(math.sqrt(len(connections)))
 
@@ -45,13 +45,13 @@ while True:
         c = changes[last_corner]
 
 
-# for y in mat:
-#    print(y)
 
+def get_neighbors(i, mat):
+    ch = ((0,-1),(0,1),(1,0),(-1,0))
+    return [(i[0]+c[0], i[1]+c[1]) for c in ch if i[0]+c[0] < len(mat) and i[0]+c[0]>-1 and i[1]+c[1] < len(mat[0]) and i[1]+c[1] > -1]
 
 mat = [[0] * length for i in range(length)]
-index = sorted(connections.keys(), key=lambda k: len(connections[k]))[0]
-print(len(connections[index]))
+index = sorted(connections.keys(), key=lambda k: len(connections[k]))[3]
 i = (0, 0)
 used = set()
 used.add(index)
@@ -60,42 +60,56 @@ c = changes[last_corner]
 while len(used) < len(connections):
     used.add(index)
     mat[i[0]][i[1]] = index
+    nexti =(i[0] + c[0], i[1] + c[1])
     next = -1
     for n in connections[index]:
         if n not in used and len(connections[n]) < 4:
             next = n
             break
         if n not in used and len([0 for c in connections[n] if c in used]) > 1:
-            # for y in mat[i[0]-1:i[0]+2]:
-            #    print(y[i[1]-1:i[1]+2])
-            # print(connections[index])
-            # print(connections[index])
-            # print(n)
+            che = False
+            for ch in get_neighbors(nexti, mat):
+                if mat[ch[0]][ch[1]] in connections[n] and ch != i:
+                    che = True
+            if not che:
+                continue
             next = n
     if next == -1:
-        for y in mat:
-            print(y)
-        print("ERROR", connections[index], c)
-        print(i)
-        print(index)
-        print(mat[i[0]][i[1]])
+        break
     index = next
-    i = (i[0] + c[0], i[1] + c[1])
-    # if len(connections[index])<3 or len(connections[index])>3 and len([0 for c in connections[index] if c in used])>2 or i==(1,0):
-    if (
-        i[0] + i[1] + 1 == length
-        or i[1] >= length // 2
-        and i[0] == i[1]
-        or i[1] <= length // 2
-        and i[0] == i[1] + 1
-    ):
+    i = nexti
+    if len(mat)<=(i[0]+c[0]) or len(mat[0]) <= (i[1]+c[1]) or mat[i[0] + c[0]][i[1] + c[1]] != 0:
         last_corner += 1
         last_corner %= 4
         c = changes[last_corner]
-        print("TURNING", i)
-    # for y in mat:
-    #    print(y)
 
-for y in mat:
-    print(y)
+
 print(mat[i[0]][i[1]])
+
+ers = 0
+for row in mat:
+    for i,num in enumerate(row[:-1]):
+        if row[i+1] not in connections[num]:
+            ers+=1
+#print(mat[len(mat)//2][len(mat[0])//2])
+
+indexes = [(47,30),(29,59),(56,35)]
+diff1 = (0,0)
+diff2 = (0,0)
+diff3 = (0,0)
+for i,l in enumerate(mat):
+    if '1' in l:
+        diff1 = (indexes[0][0]-i, indexes[0][1]-l.index('1'))
+    if '2' in l:
+        diff2 = (indexes[1][0]-i, indexes[1][1]-l.index('2'))
+
+if diff1 != diff2:
+    mat = [list(r) for r in zip(*mat)]
+
+diff = None
+for i,l in enumerate(mat):
+    if '2' in l:
+        diff = (indexes[1][0]-i, indexes[1][1]-l.index('2'))
+    if '2026' in l and diff:
+        print(f'{i+diff[0]},{l.index('2026')+diff[1]}')
+
